@@ -1,5 +1,6 @@
 package com.example.collegeschedule.ui.theme.schedule
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -8,33 +9,36 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.example.collegeschedule.data.dto.GroupDto
 import com.example.collegeschedule.data.dto.ScheduleByDateDto
 import com.example.collegeschedule.data.network.RetrofitInstance
 import com.example.collegeschedule.utils.getWeekDateRange
 
 @Composable
 fun ScheduleScreen() {
-    var schedule by remember {
-        mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var groups by remember { mutableStateOf<List<GroupDto>>(emptyList()) }
+    var selectedGroup by remember { mutableStateOf<GroupDto?>(null) }
+    var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
+
     LaunchedEffect(Unit) {
-        val (start, end) = getWeekDateRange()
-        try {
+        groups = RetrofitInstance.api.getGroups()
+    }
+
+    LaunchedEffect(selectedGroup) {
+        selectedGroup?.let {
+            val (start, end) = getWeekDateRange()
             schedule = RetrofitInstance.api.getSchedule(
-                "ИС-12",
+                it.groupName,
                 start,
                 end
             )
-        } catch (e: Exception) {
-            error = e.message
-        } finally {
-            loading = false
         }
     }
-    when {
-        loading -> CircularProgressIndicator()
-        error != null -> Text("Ошибка: $error")
-        else -> ScheduleList(schedule)
+
+    Column {
+        GroupDropdown(groups, selectedGroup) {
+            selectedGroup = it
+        }
+        ScheduleList(schedule)
     }
 }
