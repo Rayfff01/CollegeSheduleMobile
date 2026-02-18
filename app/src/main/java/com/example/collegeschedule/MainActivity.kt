@@ -43,12 +43,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun CollegeScheduleApp() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+    var selectedGroupName by rememberSaveable { mutableStateOf<String?>(null) } // текущая выбранная группа
 
-    // Репозиторий избранного
     val context = LocalContext.current
     val favoritesRepo = remember { FavoritesRepository(context) }
 
-    // API
     val retrofit = remember {
         Retrofit.Builder()
             .baseUrl("http://10.0.2.2:5205/")
@@ -72,8 +71,17 @@ fun CollegeScheduleApp() {
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             when (currentDestination) {
-                AppDestinations.HOME -> ScheduleScreen(favoritesRepo)
-                AppDestinations.FAVORITES -> FavoritesScreen(favoritesRepo)
+                AppDestinations.HOME -> ScheduleScreen(
+                    favoritesRepo = favoritesRepo,
+                    preselectedGroup = selectedGroupName
+                )
+                AppDestinations.FAVORITES -> FavoritesScreen(
+                    favoritesRepo = favoritesRepo,
+                    onGroupClick = { groupName ->
+                        selectedGroupName = groupName // передаем выбранную группу
+                        currentDestination = AppDestinations.HOME // переключаем вкладку
+                    }
+                )
                 AppDestinations.PROFILE -> Text(
                     "Профиль студента",
                     modifier = Modifier.padding(innerPadding)

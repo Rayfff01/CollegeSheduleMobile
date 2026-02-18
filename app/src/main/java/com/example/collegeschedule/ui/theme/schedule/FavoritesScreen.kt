@@ -19,20 +19,24 @@ import com.example.collegeschedule.data.repository.FavoritesRepository
 import androidx.compose.foundation.lazy.items
 
 
+
 @Composable
-fun FavoritesScreen(favoritesRepo: FavoritesRepository) {
-    val favorites = favoritesRepo.getFavorites().toList();
+fun FavoritesScreen(
+    favoritesRepo: FavoritesRepository,
+    onGroupClick: (String) -> Unit
+) {
+    val favorites = favoritesRepo.getFavorites().toList()
 
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Избранные группы", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
 
-        LazyColumn {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(favorites) { group ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp),
+                        .clickable { onGroupClick(group) }, // <-- сюда добавили
                     shape = MaterialTheme.shapes.medium
                 ) {
                     Row(
@@ -41,10 +45,11 @@ fun FavoritesScreen(favoritesRepo: FavoritesRepository) {
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(group)
+                        Text(group, style = MaterialTheme.typography.bodyLarge)
                         FavoriteButton(group, favoritesRepo)
                     }
                 }
             }
         }
-}}
+    }
+}

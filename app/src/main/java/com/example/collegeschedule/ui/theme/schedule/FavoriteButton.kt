@@ -18,16 +18,16 @@ fun FavoriteButton(
     groupName: String,
     repo: FavoritesRepository
 ) {
-    var isFavorite by remember { mutableStateOf(repo.isFavorite(groupName)) }
+    // ключом является groupName
+    val isFavorite = remember(groupName) { mutableStateOf(repo.isFavorite(groupName)) }
 
     IconButton(onClick = {
         repo.toggle(groupName)
-        isFavorite = repo.isFavorite(groupName)
+        isFavorite.value = repo.isFavorite(groupName)
     }) {
         Icon(
-            imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            contentDescription = null,
-            tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            imageVector = if (isFavorite.value) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            contentDescription = null
         )
     }
 }

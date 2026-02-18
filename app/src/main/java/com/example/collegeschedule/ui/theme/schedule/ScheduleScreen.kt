@@ -21,17 +21,24 @@ import com.example.collegeschedule.data.repository.FavoritesRepository
 import com.example.collegeschedule.utils.getWeekDateRange
 
 @Composable
-fun ScheduleScreen(favoritesRepo: FavoritesRepository) {
+fun ScheduleScreen(
+    favoritesRepo: FavoritesRepository,
+    preselectedGroup: String? = null
+) {
     var groups by remember { mutableStateOf<List<GroupDto>>(emptyList()) }
     var selectedGroup by remember { mutableStateOf<GroupDto?>(null) }
     var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    // Загружаем список групп
+    // Загружаем группы
     LaunchedEffect(Unit) {
         try {
             groups = RetrofitInstance.api.getGroups()
+            // Если передали группу из Favorites, сразу выбираем её
+            preselectedGroup?.let { name ->
+                selectedGroup = groups.find { it.groupName == name }
+            }
         } catch (e: Exception) {
             error = e.message
         }
@@ -53,18 +60,10 @@ fun ScheduleScreen(favoritesRepo: FavoritesRepository) {
     }
 
     Column(modifier = Modifier.padding(16.dp)) {
-        // Dropdown для выбора группы
         GroupDropdown(groups, selectedGroup) { selectedGroup = it }
-
         Spacer(Modifier.height(8.dp))
-
-        // Кнопка избранного
-        selectedGroup?.let {
-            FavoriteButton(it.groupName, favoritesRepo)
-        }
-
+        selectedGroup?.let { FavoriteButton(it.groupName, favoritesRepo) }
         Spacer(Modifier.height(16.dp))
-
         when {
             loading -> CircularProgressIndicator()
             error != null -> Text("Ошибка: $error")
@@ -72,3 +71,4 @@ fun ScheduleScreen(favoritesRepo: FavoritesRepository) {
         }
     }
 }
+
