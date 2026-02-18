@@ -12,10 +12,11 @@ import androidx.compose.runtime.setValue
 import com.example.collegeschedule.data.dto.GroupDto
 import com.example.collegeschedule.data.dto.ScheduleByDateDto
 import com.example.collegeschedule.data.network.RetrofitInstance
+import com.example.collegeschedule.data.repository.FavoritesRepository
 import com.example.collegeschedule.utils.getWeekDateRange
 
 @Composable
-fun ScheduleScreen() {
+fun ScheduleScreen(favoritesRepo: FavoritesRepository) {
     var groups by remember { mutableStateOf<List<GroupDto>>(emptyList()) }
     var selectedGroup by remember { mutableStateOf<GroupDto?>(null) }
     var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
@@ -38,6 +39,9 @@ fun ScheduleScreen() {
     Column {
         GroupDropdown(groups, selectedGroup) {
             selectedGroup = it
+        }
+        selectedGroup?.let { group ->
+            FavoriteButton(group.groupName, favoritesRepo)
         }
         ScheduleList(schedule)
     }

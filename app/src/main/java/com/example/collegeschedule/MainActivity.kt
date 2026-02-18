@@ -75,7 +75,7 @@ fun CollegeScheduleApp() {
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             when (currentDestination) {
-                AppDestinations.HOME -> ScheduleScreen()
+                AppDestinations.HOME -> ScheduleScreen(favoritesRepo)
                 AppDestinations.FAVORITES -> FavoritesScreen(favoritesRepo)
                 AppDestinations.PROFILE -> Text(
                     "Профиль студента",
