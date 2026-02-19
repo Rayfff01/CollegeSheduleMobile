@@ -27,6 +27,7 @@ import com.example.collegeschedule.data.network.RetrofitInstance
 import com.example.collegeschedule.data.repository.FavoritesRepository
 import com.example.collegeschedule.utils.getWeekDateRange
 
+
 @Composable
 fun ScheduleScreen(
     favoritesRepo: FavoritesRepository,

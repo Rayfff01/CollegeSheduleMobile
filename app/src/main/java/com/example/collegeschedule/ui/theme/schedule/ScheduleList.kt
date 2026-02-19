@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.example.collegeschedule.data.dto.LessonGroupPart
 import com.example.collegeschedule.data.dto.ScheduleByDateDto
 
+
 @Composable
 fun ScheduleList(data: List<ScheduleByDateDto>) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
