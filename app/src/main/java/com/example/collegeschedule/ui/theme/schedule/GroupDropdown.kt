@@ -35,31 +35,28 @@ fun GroupSelector(
     onGroupSelected: (GroupDto) -> Unit
 ) {
     var filterText by remember { mutableStateOf("") }
-    var expanded by remember { mutableStateOf(false) } // управление видимостью списка
+    var expanded by remember { mutableStateOf(false) }
 
-    // Список для отображения
     val displayedGroups = if (filterText.isBlank()) groups
     else groups.filter { it.groupName.contains(filterText, ignoreCase = true) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        // 🔹 Поле поиска
         TextField(
             value = filterText,
             onValueChange = {
                 filterText = it
-                expanded = true // показываем список при вводе
+                expanded = true
             },
             label = { Text("Выберите группу") },
             placeholder = { Text("Начните вводить...") },
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { expanded = !expanded }, // клик по полю — показать/скрыть
+                .clickable { expanded = !expanded },
             singleLine = true
         )
 
         Spacer(Modifier.height(4.dp))
 
-        // 🔹 Список под полем поиска (только если expanded == true)
         if (expanded && displayedGroups.isNotEmpty()) {
             LazyColumn(
                 modifier = Modifier
@@ -74,7 +71,7 @@ fun GroupSelector(
                             .clickable {
                                 onGroupSelected(group)
                                 filterText = group.groupName
-                                expanded = false // скрываем список после выбора
+                                expanded = false
                             }
                             .padding(12.dp),
                         style = MaterialTheme.typography.bodyLarge

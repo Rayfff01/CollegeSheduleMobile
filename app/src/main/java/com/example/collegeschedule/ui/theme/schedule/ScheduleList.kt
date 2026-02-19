@@ -38,7 +38,6 @@ fun ScheduleList(data: List<ScheduleByDateDto>, modifier: Modifier) {
         modifier = Modifier.fillMaxSize()
     ) {
         items(data) { day ->
-            // 🔹 ОДНА карточка на ВЕСЬ день
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
@@ -49,7 +48,6 @@ fun ScheduleList(data: List<ScheduleByDateDto>, modifier: Modifier) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
 
-                    // 🔹 Заголовок дня
                     Text(
                         text = "${day.weekday} • ${formatDate(day.lessonDate)}",
                         style = MaterialTheme.typography.titleMedium,
@@ -58,10 +56,8 @@ fun ScheduleList(data: List<ScheduleByDateDto>, modifier: Modifier) {
 
                     Spacer(Modifier.height(12.dp))
 
-                    // 🔹 Пары внутри дня
                     day.lessons.forEachIndexed { index, lesson ->
 
-                        // Карточка пары (внутри дня)
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.medium,
@@ -71,7 +67,6 @@ fun ScheduleList(data: List<ScheduleByDateDto>, modifier: Modifier) {
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
 
-                                // 🔹 Номер пары и время
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
@@ -89,7 +84,6 @@ fun ScheduleList(data: List<ScheduleByDateDto>, modifier: Modifier) {
 
                                 Spacer(Modifier.height(8.dp))
 
-                                // 🔹 Подгруппы
                                 lesson.groupParts.forEach { (part, info) ->
                                     info?.let {
 
@@ -126,7 +120,6 @@ fun ScheduleList(data: List<ScheduleByDateDto>, modifier: Modifier) {
                             }
                         }
 
-                        // 🔹 Разделитель между парами
                         if (index != day.lessons.lastIndex) {
                             Spacer(Modifier.height(12.dp))
                         }

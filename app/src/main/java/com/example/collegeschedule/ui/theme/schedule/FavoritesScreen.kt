@@ -36,7 +36,7 @@ fun FavoritesScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onGroupClick(group) }, // <-- сюда добавили
+                        .clickable { onGroupClick(group) },
                     shape = MaterialTheme.shapes.medium
                 ) {
                     Row(

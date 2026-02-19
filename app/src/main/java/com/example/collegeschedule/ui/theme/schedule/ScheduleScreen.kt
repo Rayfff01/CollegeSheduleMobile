@@ -55,7 +55,6 @@ fun ScheduleScreen(
     var searchQuery by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
 
-    // 🔹 Загрузка групп
     LaunchedEffect(Unit) {
         groups = RetrofitInstance.api.getGroups()
         selectedGroupNameState?.let { name ->
@@ -64,7 +63,6 @@ fun ScheduleScreen(
         }
     }
 
-    // 🔹 Загрузка расписания
     LaunchedEffect(selectedGroup) {
         selectedGroup?.let { group ->
             loading = true
@@ -82,7 +80,6 @@ fun ScheduleScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
 
-        // 🔹 Панель поиска с фоном на всю ширину
         Surface(
             tonalElevation = 4.dp,
             shadowElevation = 4.dp,
@@ -170,7 +167,6 @@ fun ScheduleScreen(
             }
         }
 
-        // 🔹 Зона скролла расписания занимает оставшееся место, без верхнего и нижнего белого отступа
         when {
             loading -> {
                 Box(
@@ -209,7 +205,6 @@ fun ScheduleScreen(
                 }
             }
             else -> {
-                // 🔹 LazyColumn расписания занимает оставшееся пространство
                 ScheduleList(schedule, modifier = Modifier.weight(1f))
             }
         }

@@ -18,7 +18,6 @@ fun FavoriteButton(
     groupName: String,
     repo: FavoritesRepository
 ) {
-    // ключом является groupName
     val isFavorite = remember(groupName) { mutableStateOf(repo.isFavorite(groupName)) }
 
     IconButton(onClick = {
