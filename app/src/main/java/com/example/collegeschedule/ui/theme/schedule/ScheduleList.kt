@@ -2,6 +2,7 @@ package com.example.collegeschedule.ui.theme.schedule
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,11 +10,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.collegeschedule.data.dto.LessonGroupPart
@@ -24,70 +27,98 @@ import java.time.format.DateTimeFormatter
 fun formatDate(dateTime: String): String {
     return try {
         val parsed = LocalDate.parse(dateTime.substringBefore("T"))
-        parsed.format(DateTimeFormatter.ISO_DATE) // yyyy-MM-dd
+        parsed.format(DateTimeFormatter.ofPattern("dd MMMM yyyy")) // 24 Feb 2026
     } catch (e: Exception) {
-        dateTime // если не получилось парсить, возвращаем как есть
+        dateTime
     }
 }
+
 @Composable
 fun ScheduleList(data: List<ScheduleByDateDto>) {
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         data.forEach { day ->
             item {
-                Text(
-                    text = "${day.weekday} • ${formatDate(day.lessonDate)}", // 🔹 форматируем дату
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
+                // 🔹 Заголовок дня
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                    )
+                ) {
+                    Text(
+                        text = "${day.weekday} • ${formatDate(day.lessonDate)}",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
             }
 
             items(day.lessons) { lesson ->
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    elevation = CardDefaults.cardElevation(4.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = CardDefaults.cardElevation(4.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
-                    Column(Modifier.padding(12.dp)) {
+                    Column(modifier = Modifier.padding(12.dp)) {
 
-                        // Заголовок пары с временем в 24-часовом формате
-                        Text(
-                            "Пара ${lesson.lessonNumber} · ${lesson.time}",
-                            style = MaterialTheme.typography.labelLarge
-                        )
+                        // 🔹 Верхняя строка: номер пары и время
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Пара ${lesson.lessonNumber}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = lesson.time,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
 
                         Spacer(Modifier.height(8.dp))
 
-                        // 🔹 Выводим только подгруппы, FULL не отображаем
+                        // 🔹 Подгруппы
                         lesson.groupParts.forEach { (part, info) ->
-                            if (info != null) {
+                            info?.let {
                                 if (part != LessonGroupPart.FULL) {
-                                    // Подпись подгруппы
                                     Text(
                                         text = when (part) {
                                             LessonGroupPart.SUB1 -> "1 подгруппа"
                                             LessonGroupPart.SUB2 -> "2 подгруппа"
                                             else -> ""
                                         },
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.secondary
                                     )
-
                                     Spacer(Modifier.height(4.dp))
                                 }
 
-                                // Данные пары
+                                // 🔹 Информация о паре
                                 Text(
-                                    info.subject,
-                                    style = MaterialTheme.typography.bodyLarge
+                                    text = it.subject,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    info.teacher,
-                                    style = MaterialTheme.typography.bodyMedium
+                                    text = it.teacher,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    "${info.building}, ауд. ${info.classroom}",
-                                    style = MaterialTheme.typography.bodySmall
+                                    text = "${it.building}, ауд. ${it.classroom}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
 
                                 Spacer(Modifier.height(8.dp))
