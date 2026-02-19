@@ -27,7 +27,7 @@ import java.time.format.DateTimeFormatter
 fun formatDate(dateTime: String): String {
     return try {
         val parsed = LocalDate.parse(dateTime.substringBefore("T"))
-        parsed.format(DateTimeFormatter.ofPattern("dd MMMM yyyy")) // 24 Feb 2026
+        parsed.format(DateTimeFormatter.ofPattern("dd MMMM yyyy"))
     } catch (e: Exception) {
         dateTime
     }
@@ -35,94 +35,102 @@ fun formatDate(dateTime: String): String {
 
 @Composable
 fun ScheduleList(data: List<ScheduleByDateDto>) {
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        data.forEach { day ->
-            item {
-                // 🔹 Заголовок дня
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-                    )
-                ) {
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        items(data) { day ->
+            // 🔹 ОДНА карточка на ВЕСЬ день
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                elevation = CardDefaults.cardElevation(4.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+
+                    // 🔹 Заголовок дня
                     Text(
                         text = "${day.weekday} • ${formatDate(day.lessonDate)}",
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                        color = MaterialTheme.colorScheme.primary
                     )
-                }
-            }
 
-            items(day.lessons) { lesson ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(4.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
+                    Spacer(Modifier.height(12.dp))
 
-                        // 🔹 Верхняя строка: номер пары и время
-                        Row(
+                    // 🔹 Пары внутри дня
+                    day.lessons.forEachIndexed { index, lesson ->
+
+                        // Карточка пары (внутри дня)
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            )
                         ) {
-                            Text(
-                                text = "Пара ${lesson.lessonNumber}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = lesson.time,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                            Column(modifier = Modifier.padding(12.dp)) {
 
-                        Spacer(Modifier.height(8.dp))
-
-                        // 🔹 Подгруппы
-                        lesson.groupParts.forEach { (part, info) ->
-                            info?.let {
-                                if (part != LessonGroupPart.FULL) {
+                                // 🔹 Номер пары и время
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
                                     Text(
-                                        text = when (part) {
-                                            LessonGroupPart.SUB1 -> "1 подгруппа"
-                                            LessonGroupPart.SUB2 -> "2 подгруппа"
-                                            else -> ""
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.secondary
+                                        text = "Пара ${lesson.lessonNumber}",
+                                        style = MaterialTheme.typography.labelLarge
                                     )
-                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = lesson.time,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
 
-                                // 🔹 Информация о паре
-                                Text(
-                                    text = it.subject,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = it.teacher,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = "${it.building}, ауд. ${it.classroom}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-
                                 Spacer(Modifier.height(8.dp))
+
+                                // 🔹 Подгруппы
+                                lesson.groupParts.forEach { (part, info) ->
+                                    info?.let {
+
+                                        if (part != LessonGroupPart.FULL) {
+                                            Text(
+                                                text = when (part) {
+                                                    LessonGroupPart.SUB1 -> "1 подгруппа"
+                                                    LessonGroupPart.SUB2 -> "2 подгруппа"
+                                                    else -> ""
+                                                },
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.secondary
+                                            )
+                                            Spacer(Modifier.height(4.dp))
+                                        }
+
+                                        Text(
+                                            text = it.subject,
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
+                                        Text(
+                                            text = it.teacher,
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                        Text(
+                                            text = "${it.building}, ауд. ${it.classroom}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+
+                                        Spacer(Modifier.height(8.dp))
+                                    }
+                                }
                             }
+                        }
+
+                        // 🔹 Разделитель между парами
+                        if (index != day.lessons.lastIndex) {
+                            Spacer(Modifier.height(12.dp))
                         }
                     }
                 }
