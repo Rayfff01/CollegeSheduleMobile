@@ -1,5 +1,6 @@
 package com.example.collegeschedule.ui.theme.schedule
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,15 +9,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,17 +41,22 @@ fun ScheduleScreen(
     selectedGroupName: String?,
     onGroupSelected: (String) -> Unit
 ) {
-    var groups by remember { mutableStateOf<List<GroupDto>>(emptyList()) }
+    var selectedGroupNameState by rememberSaveable { mutableStateOf(selectedGroupName) }
     var selectedGroup by remember { mutableStateOf<GroupDto?>(null) }
+    var groups by remember { mutableStateOf<List<GroupDto>>(emptyList()) }
     var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
+    var searchQuery by remember { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
+
     // Загрузка групп
     LaunchedEffect(Unit) {
         groups = RetrofitInstance.api.getGroups()
-        selectedGroupName?.let { name ->
+        selectedGroupNameState?.let { name ->
             selectedGroup = groups.find { it.groupName == name }
+            searchQuery = selectedGroup?.groupName ?: ""
         }
     }
 
@@ -70,24 +82,59 @@ fun ScheduleScreen(
             .padding(16.dp)
     ) {
 
-        // 🔹 Заголовок
         Text(
             text = "Расписание",
             style = MaterialTheme.typography.headlineMedium
         )
-
         Spacer(Modifier.height(12.dp))
 
-        // 🔹 Выбор группы + избранное
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth()
         ) {
-            GroupDropdown(groups, selectedGroup) {
-                selectedGroup = it
-                onGroupSelected(it.groupName)
+            Column(modifier = Modifier.weight(1f)) {
+                TextField(
+                    value = searchQuery,
+                    onValueChange = {
+                        searchQuery = it
+                        expanded = true
+                    },
+                    label = { Text("Выберите группу") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                val filtered = if (searchQuery.isBlank()) groups else groups.filter {
+                    it.groupName.contains(searchQuery, ignoreCase = true)
+                }
+
+                if (expanded && filtered.isNotEmpty()) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 200.dp) // ограничение по высоте
+                    ) {
+                        items(filtered) { group ->
+                            Text(
+                                text = group.groupName,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedGroup = group
+                                        selectedGroupNameState = group.groupName
+                                        searchQuery = group.groupName
+                                        onGroupSelected(group.groupName)
+                                        expanded = false
+                                    }
+                                    .padding(8.dp),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
+                    }
+                }
             }
+
+            Spacer(Modifier.width(8.dp))
 
             selectedGroup?.let {
                 FavoriteButton(it.groupName, favoritesRepo)
@@ -96,7 +143,6 @@ fun ScheduleScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        // 🔹 Состояния
         when {
             loading -> {
                 Box(
@@ -106,23 +152,19 @@ fun ScheduleScreen(
                     CircularProgressIndicator()
                 }
             }
-
             error != null -> {
                 Text(
                     text = "Ошибка загрузки: $error",
                     color = MaterialTheme.colorScheme.error
                 )
             }
-
             schedule.isEmpty() -> {
                 Text(
                     text = "Расписание отсутствует",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
-
             else -> ScheduleList(schedule)
         }
     }
 }
-
