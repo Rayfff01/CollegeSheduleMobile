@@ -1,5 +1,6 @@
 package com.example.collegeschedule.ui.theme.schedule
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.collegeschedule.data.dto.GroupDto
 import com.example.collegeschedule.data.dto.ScheduleByDateDto
@@ -88,7 +92,7 @@ fun ScheduleScreen(
             text = "Расписание",
             style = MaterialTheme.typography.headlineMedium
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
 
         // 🔹 Поле поиска группы и кнопка избранного
         Row(
@@ -112,49 +116,52 @@ fun ScheduleScreen(
                 }
 
                 if (expanded && filtered.isNotEmpty()) {
-                    // 🔹 Новый дизайн списка: фон, скругления и тень
-                    Column(
+                    // 🔹 Новый красивый дизайн списка
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        tonalElevation = 6.dp,
+                        shadowElevation = 6.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 4.dp)
                     ) {
-                        Surface(
-                            shape = MaterialTheme.shapes.medium,
-                            tonalElevation = 4.dp,
-                            shadowElevation = 4.dp,
-                            modifier = Modifier.fillMaxWidth()
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 220.dp)
                         ) {
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = 200.dp) // Ограничение по высоте
-                            ) {
-                                items(filtered) { group ->
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable {
-                                                selectedGroup = group
-                                                selectedGroupNameState = group.groupName
-                                                searchQuery = group.groupName
-                                                onGroupSelected(group.groupName)
-                                                expanded = false
-                                            }
-                                            .padding(12.dp)
-                                    ) {
-                                        Text(
-                                            text = group.groupName,
-                                            style = MaterialTheme.typography.bodyLarge
+                            items(filtered) { group ->
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            selectedGroup = group
+                                            selectedGroupNameState = group.groupName
+                                            searchQuery = group.groupName
+                                            onGroupSelected(group.groupName)
+                                            expanded = false
+                                        }
+                                        .background(
+                                            color = if (group == selectedGroup) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                                            else Color.Transparent
                                         )
-                                    }
+                                        .padding(vertical = 12.dp, horizontal = 16.dp)
+                                ) {
+                                    Text(
+                                        text = group.groupName,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
                                 }
+
+                                Divider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
                             }
                         }
                     }
                 }
             }
 
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(12.dp))
 
             // 🔹 Кнопка избранного
             selectedGroup?.let {
@@ -162,7 +169,7 @@ fun ScheduleScreen(
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
 
         // 🔹 Состояния расписания
         when {
