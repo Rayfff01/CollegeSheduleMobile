@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -82,12 +83,14 @@ fun ScheduleScreen(
             .padding(16.dp)
     ) {
 
+        // 🔹 Заголовок
         Text(
             text = "Расписание",
             style = MaterialTheme.typography.headlineMedium
         )
         Spacer(Modifier.height(12.dp))
 
+        // 🔹 Поле поиска группы и кнопка избранного
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
@@ -109,26 +112,43 @@ fun ScheduleScreen(
                 }
 
                 if (expanded && filtered.isNotEmpty()) {
-                    LazyColumn(
+                    // 🔹 Новый дизайн списка: фон, скругления и тень
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 200.dp) // ограничение по высоте
+                            .padding(top = 4.dp)
                     ) {
-                        items(filtered) { group ->
-                            Text(
-                                text = group.groupName,
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            tonalElevation = 4.dp,
+                            shadowElevation = 4.dp,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        selectedGroup = group
-                                        selectedGroupNameState = group.groupName
-                                        searchQuery = group.groupName
-                                        onGroupSelected(group.groupName)
-                                        expanded = false
+                                    .heightIn(max = 200.dp) // Ограничение по высоте
+                            ) {
+                                items(filtered) { group ->
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                selectedGroup = group
+                                                selectedGroupNameState = group.groupName
+                                                searchQuery = group.groupName
+                                                onGroupSelected(group.groupName)
+                                                expanded = false
+                                            }
+                                            .padding(12.dp)
+                                    ) {
+                                        Text(
+                                            text = group.groupName,
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
                                     }
-                                    .padding(8.dp),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
+                                }
+                            }
                         }
                     }
                 }
@@ -136,6 +156,7 @@ fun ScheduleScreen(
 
             Spacer(Modifier.width(8.dp))
 
+            // 🔹 Кнопка избранного
             selectedGroup?.let {
                 FavoriteButton(it.groupName, favoritesRepo)
             }
@@ -143,6 +164,7 @@ fun ScheduleScreen(
 
         Spacer(Modifier.height(16.dp))
 
+        // 🔹 Состояния расписания
         when {
             loading -> {
                 Box(
