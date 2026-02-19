@@ -2,7 +2,6 @@ package com.example.collegeschedule.ui.theme.schedule
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,7 +55,7 @@ fun ScheduleScreen(
     var searchQuery by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
 
-    // Загрузка групп
+    // 🔹 Загрузка групп
     LaunchedEffect(Unit) {
         groups = RetrofitInstance.api.getGroups()
         selectedGroupNameState?.let { name ->
@@ -65,7 +64,7 @@ fun ScheduleScreen(
         }
     }
 
-    // Загрузка расписания
+    // 🔹 Загрузка расписания
     LaunchedEffect(selectedGroup) {
         selectedGroup?.let { group ->
             loading = true
@@ -81,119 +80,138 @@ fun ScheduleScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
+    Column(modifier = Modifier.fillMaxSize()) {
 
-        // 🔹 Заголовок
-        Text(
-            text = "Расписание",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Spacer(Modifier.height(16.dp))
-
-        // 🔹 Поле поиска группы и кнопка избранного
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        // 🔹 Панель поиска с фоном на всю ширину
+        Surface(
+            tonalElevation = 4.dp,
+            shadowElevation = 4.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                TextField(
-                    value = searchQuery,
-                    onValueChange = {
-                        searchQuery = it
-                        expanded = true
-                    },
-                    label = { Text("Выберите группу") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+
+                Text(
+                    text = "Расписание",
+                    style = MaterialTheme.typography.headlineMedium
                 )
 
-                val filtered = if (searchQuery.isBlank()) groups else groups.filter {
-                    it.groupName.contains(searchQuery, ignoreCase = true)
-                }
+                Spacer(Modifier.height(8.dp))
 
-                if (expanded && filtered.isNotEmpty()) {
-                    // 🔹 Новый красивый дизайн списка
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        tonalElevation = 6.dp,
-                        shadowElevation = 6.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp)
-                    ) {
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = 220.dp)
-                        ) {
-                            items(filtered) { group ->
-                                Box(
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+
+                        TextField(
+                            value = searchQuery,
+                            onValueChange = {
+                                searchQuery = it
+                                expanded = true
+                            },
+                            label = { Text("Выберите группу") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        val filtered = if (searchQuery.isBlank()) groups else groups.filter {
+                            it.groupName.contains(searchQuery, ignoreCase = true)
+                        }
+
+                        if (expanded && filtered.isNotEmpty()) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                tonalElevation = 6.dp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp)
+                            ) {
+                                LazyColumn(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable {
-                                            selectedGroup = group
-                                            selectedGroupNameState = group.groupName
-                                            searchQuery = group.groupName
-                                            onGroupSelected(group.groupName)
-                                            expanded = false
-                                        }
-                                        .background(
-                                            color = if (group == selectedGroup) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                                            else Color.Transparent
-                                        )
-                                        .padding(vertical = 12.dp, horizontal = 16.dp)
+                                        .heightIn(max = 220.dp)
                                 ) {
-                                    Text(
-                                        text = group.groupName,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
+                                    items(filtered) { group ->
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable {
+                                                    selectedGroup = group
+                                                    selectedGroupNameState = group.groupName
+                                                    searchQuery = group.groupName
+                                                    onGroupSelected(group.groupName)
+                                                    expanded = false
+                                                }
+                                                .background(
+                                                    color = if (group == selectedGroup) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                                                    else Color.Transparent
+                                                )
+                                                .padding(vertical = 12.dp, horizontal = 16.dp)
+                                        ) {
+                                            Text(
+                                                text = group.groupName,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                        Divider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                                    }
                                 }
-
-                                Divider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
                             }
                         }
                     }
+
+                    Spacer(Modifier.width(12.dp))
+
+                    selectedGroup?.let {
+                        FavoriteButton(it.groupName, favoritesRepo)
+                    }
                 }
-            }
-
-            Spacer(Modifier.width(12.dp))
-
-            // 🔹 Кнопка избранного
-            selectedGroup?.let {
-                FavoriteButton(it.groupName, favoritesRepo)
             }
         }
 
-        Spacer(Modifier.height(20.dp))
-
-        // 🔹 Состояния расписания
+        // 🔹 Зона скролла расписания занимает оставшееся место, без верхнего и нижнего белого отступа
         when {
             loading -> {
                 Box(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
                 }
             }
             error != null -> {
-                Text(
-                    text = "Ошибка загрузки: $error",
-                    color = MaterialTheme.colorScheme.error
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Ошибка загрузки: $error",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
             schedule.isEmpty() -> {
-                Text(
-                    text = "Расписание отсутствует",
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Расписание отсутствует",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
             }
-            else -> ScheduleList(schedule)
+            else -> {
+                // 🔹 LazyColumn расписания занимает оставшееся пространство
+                ScheduleList(schedule, modifier = Modifier.weight(1f))
+            }
         }
     }
 }
