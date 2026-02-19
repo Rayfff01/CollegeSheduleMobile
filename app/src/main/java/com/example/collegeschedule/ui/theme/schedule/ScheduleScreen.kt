@@ -23,34 +23,36 @@ import com.example.collegeschedule.utils.getWeekDateRange
 @Composable
 fun ScheduleScreen(
     favoritesRepo: FavoritesRepository,
-    preselectedGroup: String? = null
+    selectedGroupName: String?,
+    onGroupSelected: (String) -> Unit
 ) {
     var groups by remember { mutableStateOf<List<GroupDto>>(emptyList()) }
-    var selectedGroup by remember { mutableStateOf<GroupDto?>(null) }
     var schedule by remember { mutableStateOf<List<ScheduleByDateDto>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    // Загружаем группы
+    // загрузка групп
     LaunchedEffect(Unit) {
         try {
             groups = RetrofitInstance.api.getGroups()
-            // Если передали группу из Favorites, сразу выбираем её
-            preselectedGroup?.let { name ->
-                selectedGroup = groups.find { it.groupName == name }
-            }
         } catch (e: Exception) {
             error = e.message
         }
     }
 
-    // Загружаем расписание для выбранной группы
+    val selectedGroup = groups.find { it.groupName == selectedGroupName }
+
+    // загрузка расписания
     LaunchedEffect(selectedGroup) {
         selectedGroup?.let { group ->
             val (start, end) = getWeekDateRange()
             loading = true
             try {
-                schedule = RetrofitInstance.api.getSchedule(group.groupName, start, end)
+                schedule = RetrofitInstance.api.getSchedule(
+                    group.groupName,
+                    start,
+                    end
+                )
             } catch (e: Exception) {
                 error = e.message
             } finally {
@@ -60,10 +62,22 @@ fun ScheduleScreen(
     }
 
     Column(modifier = Modifier.padding(16.dp)) {
-        GroupDropdown(groups, selectedGroup) { selectedGroup = it }
+        GroupDropdown(
+            groups = groups,
+            selected = selectedGroup,
+            onSelect = { group ->
+                onGroupSelected(group.groupName)
+            }
+        )
+
         Spacer(Modifier.height(8.dp))
-        selectedGroup?.let { FavoriteButton(it.groupName, favoritesRepo) }
+
+        selectedGroup?.let {
+            FavoriteButton(it.groupName, favoritesRepo)
+        }
+
         Spacer(Modifier.height(16.dp))
+
         when {
             loading -> CircularProgressIndicator()
             error != null -> Text("Ошибка: $error")
@@ -71,4 +85,3 @@ fun ScheduleScreen(
         }
     }
 }
-
