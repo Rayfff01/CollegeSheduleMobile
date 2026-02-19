@@ -18,8 +18,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.collegeschedule.data.dto.LessonGroupPart
 import com.example.collegeschedule.data.dto.ScheduleByDateDto
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
-
+fun formatDate(dateTime: String): String {
+    return try {
+        val parsed = LocalDate.parse(dateTime.substringBefore("T"))
+        parsed.format(DateTimeFormatter.ISO_DATE) // yyyy-MM-dd
+    } catch (e: Exception) {
+        dateTime // если не получилось парсить, возвращаем как есть
+    }
+}
 @Composable
 fun ScheduleList(data: List<ScheduleByDateDto>) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -27,7 +36,7 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
         data.forEach { day ->
             item {
                 Text(
-                    text = "${day.weekday} • ${day.lessonDate}",
+                    text = "${day.weekday} • ${formatDate(day.lessonDate)}", // 🔹 форматируем дату
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
@@ -41,7 +50,7 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
                 ) {
                     Column(Modifier.padding(12.dp)) {
 
-                        // Заголовок пары
+                        // Заголовок пары с временем в 24-часовом формате
                         Text(
                             "Пара ${lesson.lessonNumber} · ${lesson.time}",
                             style = MaterialTheme.typography.labelLarge
@@ -49,7 +58,7 @@ fun ScheduleList(data: List<ScheduleByDateDto>) {
 
                         Spacer(Modifier.height(8.dp))
 
-                        // 🔹 Выводим только подгруппы
+                        // 🔹 Выводим только подгруппы, FULL не отображаем
                         lesson.groupParts.forEach { (part, info) ->
                             if (info != null) {
                                 if (part != LessonGroupPart.FULL) {
